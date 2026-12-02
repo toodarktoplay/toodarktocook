@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://toodarktocook.com',
+  site: 'https://www.toodarktocook.com',
   trailingSlash: 'ignore',
 });
