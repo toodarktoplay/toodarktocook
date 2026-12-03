@@ -5,23 +5,26 @@ interface Props {
   numerados?: boolean;
 }
 const { items, numerados = false } = Astro.props;
+// En los pasos, cada paso lleva un ancla (#paso-1, #paso-2…) para los datos estructurados de Google
+let n = 0;
+const id = () => (numerados ? `paso-${++n}` : undefined);
 ---
 
 {
   items.map((b) => {
     if (b.t === 'h3') return <h3 class="b-h3">{b.text}</h3>;
     if (b.t === 'h2') return <h3 class="b-h3">{b.text}</h3>;
-    if (b.t === 'p') return <p class="b-p">{b.text}</p>;
+    if (b.t === 'p') return <p class="b-p" id={id()}>{b.text}</p>;
     if (b.t === 'ul' && numerados)
       return (
         <ol class="b-pasos">
-          {b.items.map((t: string) => <li>{t}</li>)}
+          {b.items.map((t: string) => <li id={id()}>{t}</li>)}
         </ol>
       );
     if (b.t === 'ol')
       return (
         <ol class={numerados ? 'b-pasos' : 'b-ol'}>
-          {b.items.map((t: string) => <li>{t}</li>)}
+          {b.items.map((t: string) => <li id={id()}>{t}</li>)}
         </ol>
       );
     if (b.t === 'ul')

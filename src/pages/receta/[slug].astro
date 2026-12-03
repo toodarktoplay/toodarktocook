@@ -21,6 +21,7 @@ const parecidas = recetas
 const fecha = new Date(r.date + 'T12:00:00').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
 
 // Datos estructurados para que Google entienda que es una receta
+const urlReceta = new URL(`/receta/${r.slug}/`, Astro.site).href;
 const listaTexto = (bloques) =>
   bloques.flatMap((b) => (b.t === 'ul' || b.t === 'ol' ? b.items : b.t === 'p' ? [b.text] : []));
 const jsonLd = {
@@ -31,10 +32,18 @@ const jsonLd = {
   datePublished: r.date,
   author: { '@type': 'Person', name: 'Salva' },
   image: r.photo ? [new URL(r.photo, Astro.site).href] : undefined,
+  url: urlReceta,
   recipeCategory: r.cats[0],
+  recipeCuisine: r.cats.includes('Asiático') ? 'Asiática' : undefined,
+  keywords: [r.title, ...r.cats, r.serie, 'receta', 'Too Dark to Cook'].filter(Boolean).join(', '),
   recipeIngredient: s.estructurada ? listaTexto(s.ingredientes) : undefined,
+  // Cada paso enlaza a su ancla en la página (#paso-1…), que pinta Blocks.astro
   recipeInstructions: s.estructurada
-    ? listaTexto(s.pasos).map((t) => ({ '@type': 'HowToStep', text: t }))
+    ? listaTexto(s.pasos).map((t, i) => ({
+        '@type': 'HowToStep',
+        text: t,
+        url: `${urlReceta}#paso-${i + 1}`,
+      }))
     : undefined,
 };
 ---
